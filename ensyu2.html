@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>猫時計</title>
+
+<style>
+/* 全体：資料っぽくシンプル */
+body {
+    margin: 0;
+    height: 100vh;
+    background: #1205c286;
+    color: #fff;
+    font-family: "Segoe UI", sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* 全体コンテナ */
+.container {
+    text-align: center;
+}
+
+/* 時計（主役） */
+#digital-clock {
+    font-size: 64px;
+    letter-spacing: 4px;
+    margin-bottom: 20px;
+}
+
+/* 猫画像エリア */
+.cat-container {
+    width: 320px;
+    margin: auto;
+    cursor: pointer;
+}
+
+#cat-image {
+    width: 100%;
+    border-radius: 12px;
+    opacity: 0;
+    transition: opacity 1s;
+}
+
+#cat-image.show {
+    opacity: 1;
+}
+
+/* 説明文（資料感） */
+.caption {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #aaa;
+}
+</style>
+</head>
+
+<body>
+
+    
+<div class="container">
+
+    <h1>猫時計</h1>
+
+    <div id="digital-clock">00:00:00</div>
+
+    <div class="cat-container" onclick="getCatImage()">
+        <img id="cat-image" src="" alt="ねこ">
+    </div>
+
+    <div class="caption">
+        ※ 5秒ごとに猫が切り替わります（クリックでも更新）
+    </div>
+</div>
+
+<script>
+const clockDiv = document.getElementById("digital-clock");
+const catImg = document.getElementById("cat-image");
+
+/* 時計：1秒ごと */
+function updateClock() {
+    const now = new Date();
+    clockDiv.innerText = now.toLocaleTimeString();
+}
+setInterval(updateClock, 1000);
+
+/* 猫API */
+async function getCatImage() {
+    catImg.classList.remove("show");
+
+    const res = await fetch("https://api.thecatapi.com/v1/images/search");
+    const data = await res.json();
+
+    catImg.onload = () => {
+        catImg.classList.add("show");
+    };
+
+    catImg.src = data[0].url;
+}
+
+/* 5秒ごとに猫変更 */
+setInterval(getCatImage, 5000);
+
+/* 初期化 */
+updateClock();
+getCatImage();
+</script>
+
+</body>
+</html>
